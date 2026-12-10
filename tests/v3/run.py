@@ -18,4 +18,16 @@ for k, (peca, max_wrong, max_solid) in CASES.items():
     good = wrong <= max_wrong and solid <= max_solid and rest < 0.10
     ok &= good
     print(f"{k}: {'OK ' if good else 'FALHA'} tipo errado={wrong} tinta cheia sem aresta={solid} vistas={views} por mostrar={rest:.1%} ({time.time()-t0:.1f}s)")
-print('TODOS OK' if ok else 'HÁ FALHAS'); sys.exit(0 if ok else 1)
+print('FASE 1 OK' if ok else 'FASE 1 COM FALHAS')
+# fase 2: inventário de linhas na peça 6 (leitura manual verificada linha a linha)
+from isovista2.lines import scan
+t = tempfile.mkdtemp(); sheet(os.path.join(D, 'p6', 'src.jpg'), os.path.join(t, 'up.png'), os.path.join(t, 'lo.png'), quiet=True)
+EXP = {'up.png': [('tracejada', (5, 6), (5, 7)), ('tracejada', (5.5, 5), (5.5, 7)), ('tracejada', (7, 6), (7, 7)), ('tracejada', (5, 2), (7, 0)),
+                  ('cheia', (6, 4), (8, 2)), ('cheia', (3, 7), (8, 7))],
+       'lo.png': [('tracejada', (3, 6), (6, 6)), ('tracejada', (5, 0), (5, 2)), ('tracejada', (5.5, 2), (6, 0)), ('cheia', (7, 4), (8, 0)), ('cheia', (3, 5), (8, 5))]}
+ok2 = True
+for im, exp in EXP.items():
+    segs, A, _ = scan(os.path.join(t, im)); S = {(k, tuple(sorted([a, b]))) for k, a, b in segs}
+    miss = [e for e in exp if (e[0], tuple(sorted([e[1], e[2]]))) not in S]
+    ok2 &= not miss; print(f"lines p6 {im}: {'OK' if not miss else 'FALTA ' + str(miss)}")
+print('FASE 2 OK' if ok2 else 'FASE 2 COM FALHAS'); sys.exit(0 if (ok and ok2) else 1)

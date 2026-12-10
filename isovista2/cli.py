@@ -8,6 +8,9 @@ def main(argv=None):
     a = s.add_parser('iso', help='escolhe vistas isométricas pela cobertura e faz o PDF'); a.add_argument('peca'); a.add_argument('-o', '--out', default='isometricos.pdf'); a.add_argument('--titulo', default='Peça'); a.add_argument('--vistas', default=None, help='ex.: fr,bl (por omissão: automático)')
     a = s.add_parser('procura', help='procura no índice de exercícios resolvidos'); a.add_argument('foto')
     a = s.add_parser('guarda', help='guarda exercício resolvido no índice'); a.add_argument('id'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png'); a.add_argument('--peca'); a.add_argument('--pdf'); a.add_argument('--foto')
+    a = s.add_parser('lines', help='inventário automático das linhas de uma vista retificada'); a.add_argument('imagem', nargs='+')
+    a = s.add_parser('set', help='muda parâmetros: set peca.json id.chave=valor ...'); a.add_argument('peca'); a.add_argument('atrib', nargs='+')
+    a = s.add_parser('view', help='página 3D interativa da peça (com histórico)'); a.add_argument('peca'); a.add_argument('-o', '--out', default='peca3d.html')
     o = p.parse_args(argv)
     if o.cmd == 'sheet':
         from .sheet import sheet; sheet(o.foto, o.up, o.lo)
@@ -18,6 +21,13 @@ def main(argv=None):
         prefix = os.path.splitext(o.out)[0]
         files = render(o.peca, prefix, o.vistas.split(',') if o.vistas else None)
         print('PDF:', pdf(files, o.out, o.titulo))
+    elif o.cmd == 'lines':
+        from .lines import lines
+        for im in o.imagem: lines(im)
+    elif o.cmd == 'set':
+        from .edit import set_param; set_param(o.peca, *o.atrib)
+    elif o.cmd == 'view':
+        from .viewer import view; view(o.peca, o.out)
     elif o.cmd == 'procura':
         from .index import find; find(src=o.foto)
     elif o.cmd == 'guarda':
