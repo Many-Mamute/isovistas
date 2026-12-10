@@ -1,0 +1,48 @@
+"""índice de exercícios resolvidos: impressão digital geométrica das vistas retificadas.
+Encontra o exercício mesmo com outra fotografia (compara desenhos, não texto)."""
+import os, json, shutil, tempfile, numpy as np, cv2
+from .core import ink
+
+DB = os.environ.get('ISOVISTA_DB', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exercicios'))
+
+def fingerprint(img):
+    d, thr = ink(img)
+    b = (d > thr).astype(np.float32)
+    b = cv2.dilate(b, np.ones((9, 9), np.uint8))
+    s = cv2.resize(b, (32, 32), interpolation=cv2.INTER_AREA)
+    return ''.join('1' if v else '0' for v in (s > s.mean()).flatten()), list(d.shape)
+
+def _dist(a, b):
+    return sum(x != y for x, y in zip(a, b)) / len(a)
+
+def add(eid, up, lo, peca=None, pdf=None, src=None, meta=None):
+    dst = os.path.join(DB, eid); os.makedirs(dst, exist_ok=True)
+    for f, nm in ((peca, 'peca.json'), (pdf, 'isometricos.pdf')):      # só o essencial (leve)
+        if f: shutil.copy(f, os.path.join(dst, nm))
+    if src:                                                              # miniatura do enunciado
+        im = cv2.imread(src); s = 900 / max(im.shape[:2])
+        cv2.imwrite(os.path.join(dst, 'enunciado.jpg'), cv2.resize(im, None, fx=s, fy=s), [cv2.IMWRITE_JPEG_QUALITY, 70])
+    fu, su = fingerprint(up); fl, sl = fingerprint(lo)
+    json.dump({'id': eid, 'meta': meta or {}, 'up': fu, 'lo': fl, 'shape_up': su, 'shape_lo': sl},
+              open(os.path.join(dst, 'hash.json'), 'w'))
+    print(f"guardado: {dst}")
+
+def find(src=None, up=None, lo=None, top=3):
+    if src:
+        from .sheet import sheet
+        t = tempfile.mkdtemp(); up, lo = os.path.join(t, 'up.png'), os.path.join(t, 'lo.png')
+        sheet(src, up, lo, quiet=True)
+    fu, su = fingerprint(up); fl, sl = fingerprint(lo); res = []
+    if not os.path.isdir(DB): print("índice vazio"); return []
+    for e in sorted(os.listdir(DB)):
+        h = os.path.join(DB, e, 'hash.json')
+        if not os.path.exists(h): continue
+        r = json.load(open(h))
+        same = r['shape_up'] == su and r['shape_lo'] == sl
+        d = (_dist(fu, r['up']) + _dist(fl, r['lo'])) / 2 + (0 if same else 0.5)
+        res.append((round(d, 3), e))
+    res.sort()
+    for d, e in res[:top]:
+        tag = 'PROVÁVEL' if d < 0.10 else ('talvez' if d < 0.18 else 'não')
+        print(f"{e}: distância {d} ({tag})")
+    return res[:top]

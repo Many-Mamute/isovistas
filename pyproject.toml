@@ -4,18 +4,20 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "isovista"
-version = "0.1.0"
+version = "0.2.0"
 description = "Desenho técnico: isométrico <-> vistas ortográficas cotadas (ISO 128/129/5456/5457/7200), com verificação de ida-e-volta"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-dependencies = ["build123d>=0.8", "numpy", "scipy", "pillow", "matplotlib"]
+dependencies = ["build123d>=0.8", "numpy", "scipy", "pillow", "matplotlib", "opencv-python-headless", "pypdf", "reportlab"]
 
 [project.scripts]
 isovista = "isovista.cli:main"
+isovista2 = "isovista2.cli:main"
 
 [tool.setuptools]
-packages = ["isovista"]
+packages = ["isovista", "isovista2"]
 
 [tool.setuptools.package-data]
 isovista = ["data/*.md"]
+isovista2 = ["exercicios/*/*"]

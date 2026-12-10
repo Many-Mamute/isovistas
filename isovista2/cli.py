@@ -1,0 +1,27 @@
+import argparse, sys, os
+
+def main(argv=None):
+    p = argparse.ArgumentParser(prog='isovista2', description='isovista v2: comandos curtos, saídas em texto')
+    s = p.add_subparsers(dest='cmd', required=True)
+    a = s.add_parser('sheet', help='deteta tiques e retifica alçado e planta'); a.add_argument('foto'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png')
+    a = s.add_parser('explain', help='compara modelo com as vistas, linha a linha'); a.add_argument('peca'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png')
+    a = s.add_parser('iso', help='escolhe vistas isométricas pela cobertura e faz o PDF'); a.add_argument('peca'); a.add_argument('-o', '--out', default='isometricos.pdf'); a.add_argument('--titulo', default='Peça'); a.add_argument('--vistas', default=None, help='ex.: fr,bl (por omissão: automático)')
+    a = s.add_parser('procura', help='procura no índice de exercícios resolvidos'); a.add_argument('foto')
+    a = s.add_parser('guarda', help='guarda exercício resolvido no índice'); a.add_argument('id'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png'); a.add_argument('--peca'); a.add_argument('--pdf'); a.add_argument('--foto')
+    o = p.parse_args(argv)
+    if o.cmd == 'sheet':
+        from .sheet import sheet; sheet(o.foto, o.up, o.lo)
+    elif o.cmd == 'explain':
+        from .explain import explain; explain(o.peca, o.up, o.lo)
+    elif o.cmd == 'iso':
+        from .isoviews import render, pdf
+        prefix = os.path.splitext(o.out)[0]
+        files = render(o.peca, prefix, o.vistas.split(',') if o.vistas else None)
+        print('PDF:', pdf(files, o.out, o.titulo))
+    elif o.cmd == 'procura':
+        from .index import find; find(src=o.foto)
+    elif o.cmd == 'guarda':
+        from .index import add; add(o.id, o.up, o.lo, o.peca, o.pdf, o.foto)
+
+if __name__ == '__main__':
+    main()

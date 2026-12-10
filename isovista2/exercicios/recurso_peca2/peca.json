@@ -1,0 +1,18 @@
+{"name": "Peça 2 - Prova de Recurso", "u": 10,
+ "meta": {"title": "Leitura - Prova de Recurso 2025-02", "author": "Campante", "number": "DT-L2", "date": "2026-12-10", "sheet": "A3", "scale": "1:1"},
+ "f": [
+  {"id": "esq_entre_planos", "t": "ext", "pl": "xz", "o": 0, "h": 8, "prof": {"poly": [[0,0],[2,3],[2,7],[0,3]]}},
+  {"id": "esq_tras_topo", "t": "ext", "pl": "xy", "o": 3, "h": 4, "prof": {"poly": [[0,7],[2,2],[2,8],[0,8]]}},
+  {"id": "esq_tras_base", "t": "ext", "pl": "xy", "o": 0, "h": 3, "prof": {"poly": [[0,0],[2,6],[2,8],[0,8]]}},
+  {"id": "esq_rebaixo_tras", "t": "ext", "cut": true, "pl": "xy", "o": -0.1, "h": 2.1, "prof": {"poly": [[-0.2,1.4],[2,8],[2,8.2],[-0.2,8.2]]}},
+  {"id": "ponte", "t": "box", "p": [2,0,6], "s": [3,2,1]},
+  {"id": "bloco_frente_dir", "t": "box", "p": [5,0,2], "s": [1.5,2,5]},
+  {"id": "corte_canto", "t": "ext", "cut": true, "pl": "xy", "o": 4.5, "h": 2.7, "prof": {"poly": [[5,2],[6.5,1],[6.6,1],[6.6,2.1],[5,2.1]]}},
+  {"id": "laje_meio", "t": "box", "p": [5,0,2], "s": [2,8,1]},
+  {"id": "laje_dir", "t": "box", "p": [7,0,2], "s": [1,8,1.5]},
+  {"id": "rebaixo_dir", "t": "ext", "cut": true, "pl": "xy", "o": 3, "h": 0.7, "prof": {"poly": [[7,7],[8,2],[8.2,2],[8.2,8.2],[7,8.2]]}},
+  {"id": "bloco_tras_inclinado", "t": "ext", "pl": "xz", "o": 6, "h": 2, "prof": {"poly": [[2,0],[5,2],[5,3],[2,7]]}},
+  {"id": "parede_tras", "t": "box", "p": [2,7,0], "s": [6,1,2]},
+  {"id": "furo_U", "t": "cyl", "cut": true, "p": [5,4.5,1.9], "ax": "z", "r": 1.5, "h": 1.2},
+  {"id": "meia_cana", "t": "ext", "cut": true, "pl": "xz", "o": 6.9, "h": 1.2, "prof": {"d": [{"circ": [6,2,1]}, {"rect": [4,2,4,2]}]}}
+ ]}

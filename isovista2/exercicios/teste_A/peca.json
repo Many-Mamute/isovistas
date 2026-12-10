@@ -1,0 +1,23 @@
+{"name": "Peça 3 - Leitura A", "u": 10,
+ "meta": {"title": "Leitura - Teste A", "author": "Campante", "number": "DT-L3", "date": "2026-12-10", "sheet": "A3", "scale": "1:1"},
+ "f": [
+  {"id": "bloco_inf_esq", "t": "box", "p": [0,4,0], "s": [3,3,3]},
+  {"id": "cunha_esq", "t": "ext", "pl": "xy", "o": 0, "h": 3, "prof": {"poly": [[0,0],[2,4],[0,4]]}},
+  {"id": "bloco_sup_esq", "t": "box", "p": [0,4,4], "s": [3,2,4]},
+  {"id": "laje_triangular", "t": "ext", "pl": "xy", "o": 6, "h": 2, "prof": {"poly": [[0,0],[3,0],[3,2]]}},
+  {"id": "nucleo", "t": "box", "p": [3,2,0], "s": [2,2,8]},
+  {"id": "quarto_cilindro", "t": "ext", "pl": "xy", "o": 0, "h": 8, "prof": {"d": [{"circ": [3,4,2]}, {"rect": [0,1,3,6]}, {"rect": [2,1,4,3]}]}},
+  {"id": "patamar_z6", "t": "ext", "pl": "xy", "o": 0, "h": 6, "prof": {"poly": [[3,4],[5,4],[5,5],[6,5],[6,7],[3,7]]}},
+  {"id": "coluna", "t": "box", "p": [3,0,4], "s": [1,2,4]},
+  {"id": "bloco_frente", "t": "box", "p": [3,0,0], "s": [2,2,4]},
+  {"id": "frente_concava", "t": "ext", "pl": "xz", "o": 0, "h": 1, "prof": {"d": [{"rect": [5,0,3,4]}, {"circ": [7,4,2]}, {"rect": [7,2,2,3]}]}},
+  {"id": "quarto_cilindro_y", "t": "ext", "pl": "xz", "o": 1, "h": 2, "prof": {"u": [{"rect": [5,0,3,2]}, {"d": [{"circ": [5,2,2]}, {"rect": [3,0,2,5]}, {"rect": [3,0,5,2]}]}]}},
+  {"id": "faixa_dir", "t": "box", "p": [8,0,0], "s": [1,3,2.5]},
+  {"id": "bloco_meio_inclinado", "t": "ext", "pl": "xz", "o": 3, "h": 2, "prof": {"poly": [[5,0],[9,0],[9,4],[8,4],[5,6]]}},
+  {"id": "bloco_tras", "t": "box", "p": [6,5,0], "s": [3,2,8]},
+  {"id": "ponte", "t": "box", "p": [5,6,7], "s": [1,1,1]},
+  {"id": "ranhura", "t": "box", "cut": true, "p": [5.9,5,6], "s": [3.2,0.5,1]},
+  {"id": "tunel", "t": "box", "cut": true, "p": [5,-0.1,-0.1], "s": [2,3.1,1.1]},
+  {"id": "corte_obliquo", "t": "ext", "cut": true, "pl": "xy", "o": -0.1, "h": 2.1, "prof": {"poly": [[7.975,-0.1],[9.2,-0.1],[9.2,4.8]]}},
+  {"id": "vao_coluna", "t": "box", "cut": true, "p": [2.9,-0.1,4], "s": [1.2,1.1,1]}
+ ]}
