@@ -21,7 +21,12 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - lines (retas por famílias de nós de 0,5 + arcos com verificação de curvatura), set, view (HTML three.js via CDN; testado com cópia local)
 - testes: python3 tests/run.py (fase 1 + fase 2 OK)
 - macros FEUP adiadas (baixo ganho face ao solver)
-## FASE 3 — EM CURSO (v4):
+## FASE 3 — FEITA (v4), branch v4 publicado, skill v4 entregue
+- solver (células alçado×planta, avaliação exata por intervalos, conflitos mínimos), solve CLI com relatório de ambiguidade
+- verificação dupla: sheet (validação cruzada dos tiques + linhas na grelha; papel curvo -> mapeamento cúbico), procura (hash + confirmação linha a linha; deteta variantes)
+- testes: tests/run.py fases 1–3 OK (9 s)
+- LIMITE: o solver não encontrou solução para a peça 6 (nem europeu: ~284–448, nem americano: ~373). A procura local não chega para 564 células.
+## Antes da fase 3 (notas):
 - PROVA RIGOROSA (verificação de arestas): com método europeu, as tracejadas do alçado x=5 (z 6..7), x=5,5 (z 5..7) e x=7 (z 6..7) só podem vir de arestas verticais em pontos da planta com x=5/5,5/7; todos esses pontos ficam à frente do bloco de cima (y≤5) ou no seu topo/contorno → seriam visíveis, não tracejadas, ou exigem vértice no interior da face de topo. Ver se a leitura do topo (bloco x 6..8 a y 5..6?) pode mudar; senão, a folha só é coerente lida com a planta por cima (método americano).
 - solver de duas vistas (wireframe Wesley–Markowsky + seleção de células), relatório de ambiguidade, pipeline leitura; resolver peça 6 e rever peça 3
 - ideia do Campante: arestas 3D = pares de arestas 2D que coincidem nas duas vistas (wireframe) → base do solver.
@@ -35,3 +40,14 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - Skills past-the-limit, divide-and-conquer, v2 e v3 já foram guardadas pelo Campante.
 - (23:53) No fim: reler a conversa toda para confirmar que nenhuma ideia ficou por implementar.
 - (00:13–00:14) Para CADA ideia (incluindo as já implementadas): pensar num caso extremo onde falharia, testá-lo e corrigir. Pode haver mais de 10 ideias.
+
+## PARA A RETOMA (depois das 04:00) — por ordem
+1. Peça 6: a prova rigorosa (ver acima) mostra que, com o método europeu, a tracejada x=7 (z 6..7) do alçado não tem aresta possível; o solver também não encontrou solução (europeu nem americano). Tentar uma procura exata (SAT/ILP) para o americano; explicar ao Campante com a linha concreta e pedir-lhe que confirme a folha.
+2. Modos C (tubagens) e D (tolerâncias): foram feitos na conversa https://claude.ai/chat/120b2909-acd3-4da5-a17b-3cd591e75331 (comandos isovista tubo/tubofit/tubocompare/tubos/ajuste/tolerancias), mas NÃO estão no repositório (main só tem até compare). Recuperar esse código ou reconstruí-lo, pôr no repo e aplicar as otimizações (índice, verificação dupla, saídas curtas).
+3. Modo B (isométrico → vistas): deteção automática de arestas no reticulado isométrico (N6) e hash de isométricos no índice (N7).
+4. Testes às cegas com soluções partilhadas noutras conversas/projetos (ex.: tubagem 2022-02-07 resolvida pelo Campante, na mesma conversa). Resolver sem ver a solução e comparar depois.
+5. Casos extremos para cada ideia que falte: explain (modelo desviado 0,5), lines (tracejado de traços longos), iso (peça simétrica), solver (peça ambígua).
+6. Rever a peça 3 (explain: planta x=5 y1..2 e x=7 y0..1).
+7. Comparação cronometrada v1 vs v4 (pode ser depois do reset).
+8. clean-sweep: reler a conversa toda (read_conversation current) e confirmar que nada ficou esquecido.
+9. EMAIL ao Campante (Gmail): relatório curto por módulo e versão (tokens/poupança, qualidade, velocidade, o que mudou). Depois apagar as retomas pendentes.
