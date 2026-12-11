@@ -67,3 +67,10 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - 05:35 PEÇA 6 CONFIRMADA ÀS CEGAS: o agente cego (sem ver nada meu) chegou à mesma conclusão: com o método europeu, as tracejadas do alçado x=5 z6..7, x=5,5 z5..7 e x=7 z6..7 não têm aresta possível (estão atrás da face frontal y=5 da barra superior; na planta, para y>5, não há vértice nessas colunas). Relatório: /home/claude/blind6/RELATORIO.md. Leituras das linhas coincidem. Conclusão: a folha (ou a cópia) tem um erro nessas 3 linhas, ou o desenho não é europeu. Pedir ao Campante a fonte/correção. Não entregar isométrico até lá.
 - 05:55 N4 FEITO: `isovista2 leitura foto.jpg` (procura → sheet → solver → PDF; pára e diz porquê se o solver não fecha ou se é ambíguo). p5: JÁ RESOLVIDO em 1,3 s. Peça fora da classe do solver (faces oblíquas, ex. p5 sem índice): pára ao fim de ~6 min com as linhas em conflito.
 - Regressão apanhada e corrigida: a regra nova dos eixos engolia cheias colineares (p5 deixou de ser reconhecido no índice). Agora traço > 2 corta a cadeia e o eixo exige alternância; confirmação do índice passou a comparar comprimento de linha (robusto a fragmentação). Teste novo eixo_cheia.png.
+- 06:05 FIM DA NOITE: email com o relatório enviado (mabcec2019@gmail.com); retoma das 09:10 apagada; skill v4 atualizada proposta no chat.
+## ABERTO (para a próxima sessão, com contexto)
+- Peça 6: bloqueada à espera do Campante (fonte/correção da folha; 3 tracejadas do alçado impossíveis em europeu; provas em /home/claude/blind6/RELATORIO.md e acima).
+- Modos C/D (tubagens, tolerâncias) e testes às cegas: adiados pelo Campante; código só no isovistas-skill.zip da conversa https://claude.ai/chat/120b2909-acd3-4da5-a17b-3cd591e75331 (pedir o zip). N5 (tolerâncias por fórmula) depende disto.
+- Juntar v4 ao main e atualizar README/USAR_NO_CLAUDE.md (páginas de partilha da conversa 23a12aba continuam privadas e sem teste em conta gratuita).
+- Solver: sem caso real de ambiguidade testado; peças com faces oblíquas às duas vistas ficam fora da classe (desiste ao fim de ~6 min).
+- Contagem real de tokens v1 vs v4 não feita (só estimativa 70–85 %).
