@@ -16,7 +16,7 @@ def _binary(img):
 def _classify(runs, L):
     n = len(runs); lens = [e - s for s, e in runs]; fill = sum(lens) / L
     if n == 1 or fill > 0.93: return 'cheia'
-    short = sum(l < 0.08 for l in lens)
+    short = sum(l <= 0.15 and l < 0.35 * max(lens) for l in lens)
     return 'eixo' if short >= 2 and short >= n // 3 else 'tracejada'
 
 def _snap(v, q=0.25): return round(v / q) * q
@@ -30,7 +30,11 @@ def _split(runs, gap, long=0.6):
         j = i
         while j + 1 < n and runs[j + 1][0] - runs[j][1] <= gap: j += 1
         ch = runs[i:j + 1]
-        if len(ch) == 1:
+        L_ = [b_ - a_ for a_, b_ in ch]
+        dots = [l for l in L_ if l <= 0.15 and l < 0.35 * max(L_)]
+        if len(ch) >= 4 and len(dots) >= 2 and len(dots) >= len(ch) // 3 and max(L_) >= 0.3:
+            out.append(('eixo', ch[0][0], ch[-1][1]))         # traço-ponto: decide-se pela cadeia toda
+        elif len(ch) == 1:
             if e - s >= 0.3: out.append(('cheia', s, e))
         else:
             k = 0
