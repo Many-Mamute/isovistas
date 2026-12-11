@@ -64,6 +64,8 @@ def tangent_edges(model, ang=2.0, step=0.25):
 def edge_classes(model, ang=2.0, step=0.5):
     """(tangentes, vivas): amostras 3D em mm, uma lista por aresta."""
     import numpy as np
+    key = (ang, step)
+    if getattr(model, '_ec', {}).get(key) is not None: return model._ec[key]
     sol = model.solid; tg, sh = [], []
     for e in sol.edges():
         if e.length < 1e-6: continue
@@ -77,6 +79,11 @@ def edge_classes(model, ang=2.0, step=0.5):
             except Exception:
                 pass
         (tg if smooth else sh).append(pts)
+    try:
+        if not hasattr(model, '_ec'): model._ec = {}
+        model._ec[key] = (tg, sh)
+    except Exception:
+        pass
     return tg, sh
 
 
@@ -93,9 +100,11 @@ def hlr_sem_tangentes(model, tol=0.25):
         if not tg: return vis, hid
         _, right, upv = basis(vd, up)
         T = proj_all(tg, right, upv); S = proj_all(sh, right, upv)
-        def near(pts, R):
-            if not len(R): return np.zeros(len(pts), bool)
-            d = np.sqrt(((pts[:, None, :] - R[None, :, :]) ** 2).sum(-1)).min(1); return d < tol
+        from scipy.spatial import cKDTree
+        KT = cKDTree(T) if len(T) else None; KS = cKDTree(S) if len(S) else None
+        def near(pts, K):
+            if K is None: return np.zeros(len(pts), bool)
+            return K.query(pts)[0] < tol
         def dense(pl, st=0.5):
             P = np.array(pl, float); out = [P[0]]
             for a, b in zip(P, P[1:]):
@@ -104,6 +113,6 @@ def hlr_sem_tangentes(model, tol=0.25):
         def keep(pl):
             P = dense(pl)
             if len(P) > 4: P = P[1:-1]                       # pontas tocam sempre arestas vivas
-            return not (near(P, T).all() and not near(P, S).all())
+            return not (near(P, KT).all() and not near(P, KS).all())
         return [pl for pl in vis if keep(pl)], [pl for pl in hid if keep(pl)]
     return f
