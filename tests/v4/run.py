@@ -1,6 +1,6 @@
 """testes de regressão: retificação automática + explain + escolha de vistas nas peças de referência"""
 import sys, os, tempfile, time
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from isovista2.sheet import sheet
 from isovista2.explain import explain
 from isovista2.core import load_model
@@ -48,4 +48,12 @@ import cv2
 im = cv2.imread(os.path.join(D, 'p6', 'src.jpg')); tk = find_ticks(im)
 cv = crossval(im, tk['T'], tk['M'], tk['L1'], tk['R1']); ok3 &= cv < 6
 print(f"verificação independente p6: tiques ímpares a {cv:.1f} px {'OK' if cv < 6 else 'FALHA'}")
-print('FASE 3 OK' if ok3 else 'FASE 3 COM FALHAS'); sys.exit(0 if (ok and ok2 and ok3) else 1)
+print('FASE 3 OK' if ok3 else 'FASE 3 COM FALHAS')
+# N11: arestas tangentes omitidas nos isométricos; aresta viva colinear mantém-se
+from isovista2.core import load_model as _lm, hlr_sem_tangentes
+from isovista.geom import hlr as _h, basis as _b
+from isovista.iso import ISO_DIRS
+_s, _m = _lm(os.path.join(D, 'sint', 'tangente.json')); _vd, _r, _u = _b(ISO_DIRS['fr'], (0, 0, 1))
+n0, n1 = len(_h(_m.solid, _vd, _u)[0]), len(hlr_sem_tangentes(_m)(_m.solid, _vd, _u)[0]); ok4 = (n0, n1) == (14, 13)
+print(f"N11 tangentes: {n0}->{n1} linhas {'OK' if ok4 else 'FALHA'}")
+sys.exit(0 if (ok and ok2 and ok3 and ok4) else 1)

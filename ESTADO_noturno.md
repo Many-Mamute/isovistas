@@ -6,7 +6,7 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - Isométricos: escolher por peça as vistas que mostram mais (normalmente 1 frente + 1 trás; só 1 se a de trás nada acrescentar).
 - Todos os desenhos FEUP: método europeu (planta por baixo do alçado, frente da peça em baixo na planta).
 - Peça 6 (p6, 2025-01-24 S) por resolver; só entregar com todas as linhas explicadas.
-- Retoma agendada 2026-12-11 04:10 Lisboa (id trig_014a2GQTw867LRU9jSXG49WW; substituir no fim de cada fase).
+- Retoma agendada 2026-12-11 04:10 Lisboa (id trig_01C1bJqZw49FjXrywX6pxxuc (09:10 Lisbon 2026-12-11).
 
 ## Progresso
 ## FASE 1 — FEITA (v2)
@@ -41,7 +41,9 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - (23:53) No fim: reler a conversa toda para confirmar que nenhuma ideia ficou por implementar.
 - (00:13–00:14) Para CADA ideia (incluindo as já implementadas): pensar num caso extremo onde falharia, testá-lo e corrigir. Pode haver mais de 10 ideias.
 
-## PARA A RETOMA (depois das 04:00) — por ordem
+## INSTRUÇÃO DO CAMPANTE 00:47: esquecer tubagens e tolerâncias (modos C/D) e testes às cegas dessas por agora; ele trata disso amanhã. Atualizar as instruções da retoma sempre.
+
+## PARA A RETOMA (depois das 04:00) — por ordem (itens 2 e 4 ADIADOS pelo Campante)
 1. Peça 6: a prova rigorosa (ver acima) mostra que, com o método europeu, a tracejada x=7 (z 6..7) do alçado não tem aresta possível; o solver também não encontrou solução (europeu nem americano). Tentar uma procura exata (SAT/ILP) para o americano; explicar ao Campante com a linha concreta e pedir-lhe que confirme a folha.
 2. Modos C (tubagens) e D (tolerâncias): foram feitos na conversa https://claude.ai/chat/120b2909-acd3-4da5-a17b-3cd591e75331 (comandos isovista tubo/tubofit/tubocompare/tubos/ajuste/tolerancias), mas NÃO estão no repositório (main só tem até compare). Recuperar esse código ou reconstruí-lo, pôr no repo e aplicar as otimizações (índice, verificação dupla, saídas curtas).
 3. Modo B (isométrico → vistas): deteção automática de arestas no reticulado isométrico (N6) e hash de isométricos no índice (N7).
@@ -51,3 +53,12 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 7. Comparação cronometrada v1 vs v4 (pode ser depois do reset).
 8. clean-sweep: reler a conversa toda (read_conversation current) e confirmar que nada ficou esquecido.
 9. EMAIL ao Campante (Gmail): relatório curto por módulo e versão (tokens/poupança, qualidade, velocidade, o que mudou). Depois apagar as retomas pendentes.
+- Peça 3 revista: as 2 linhas eram arestas tangentes (o isovista desenha-as, a norma FEUP não). explain passou a ignorá-las. Peça 3 OK. Ideia N11: omitir arestas tangentes também nos isométricos.
+
+## clean-sweep noutras conversas (00:45)
+- 120b2909 (2026-12-08): o pack v2 com tubagens (tubo, tubofit, tubocompare, tubos) e tolerâncias (ajuste, tolerancias, Quadro 7) foi entregue ao Campante como isovistas-skill.zip (com wheel), mas NUNCA foi para o repositório (main só tem até compare; sem releases). Ficou também por responder: "Crio a release v0.1.0 com o isovistas-skill.zip e a página de partilha?" -> BLOQUEADO: pedir ao Campante que anexe o isovistas-skill.zip; depois pô-lo no repo, juntar ao v4 e otimizar.
+- 23a12aba (2026-11-16/20): página "isovistas — usar só no Claude" (https://claude.ai/artifact/BGjzgTuUX1xSM2AwChLLm3) e versão com Colab (https://claude.ai/artifact/RanGinJfRzHwrsfXSEhuEt) estão privadas (o Campante tem de as partilhar); nunca testadas numa conta gratuita; o README do main aponta para USAR_NO_CLAUDE.md da v1 (atualizar quando o v4 for para o main).
+- Testes às cegas: os enunciados com solução das outras conversas (tubagem 2022-02-07 e 2025-01-24, cotagem 07acd0cd) eram uploads dessas sessões e não estão acessíveis aqui -> BLOQUEADO: pedir os ficheiros ao Campante.
+- Preferência nova guardada: resumos de conversas/projetos incluem ideias não acabadas com contexto. Skill clean-sweep: proposta atualização para varrer outras conversas e projetos.
+- 04:10 retoma começou; agente cego da peça 6 (abdb2f220ac140ec5) parou por limite às ~00:50 -> retomar com SendMessage.
+- 04:30 N11 FEITO: isoviews omite arestas tangentes (core.edge_classes + hlr_sem_tangentes, amostragem densa; caso extremo: aresta viva colinear com tangente mantém-se; teste tangente.json 14->13). EncodeRegularity do OCC NÃO resolve (p5 fica igual).

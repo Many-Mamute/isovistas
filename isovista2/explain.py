@@ -53,7 +53,7 @@ def _seg_px(p, q, off, H, mg=MARG):
 def _fmt(p, q):
     return "(%.1f,%.1f)-(%.1f,%.1f)" % (p[0], p[1], q[0], q[1])
 
-def explain_view(img, vis, hid, name):
+def explain_view(img, vis, hid, name, tang=()):
     d, thr = ink(img)
     sc, off, mg, H = _best_off(d, thr, vis)
     if mg == 0:                      # imagem sem margem: acrescenta-a para medir o contorno
@@ -94,6 +94,10 @@ def explain_view(img, vis, hid, name):
                 pr = _profile(d, thr, a, b)
                 if pr is None: continue
                 fill, gaps = pr
+                if kind == 'VIS' and tang:
+                    mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+                    if sum(min(abs(t[0] - mid[0]), 9) < 0.05 and abs(t[1] - mid[1]) < 0.05 for t in tang) or \
+                       _on_tangent(p, q, tang): continue     # aresta tangente: a norma não a desenha
                 if kind == 'VIS' and (fill < 0.85 or gaps >= 2):
                     wrong.append((kind, _fmt(p, q), 'ausente' if fill < 0.25 else 'tracejada no enunciado'))
                 if kind == 'HID':
@@ -103,9 +107,23 @@ def explain_view(img, vis, hid, name):
                     elif fill > 0.96 and gaps == 0: wrong.append((kind, _fmt(p, q), 'cheia no enunciado'))
     return {'view': name, 'off': off, 'score': sc, 'unexplained': unexpl, 'wrong': wrong}
 
+def _on_tangent(p, q, tang, tol=0.06):
+    a, b = np.array(p), np.array(q); ab = b - a; L = np.linalg.norm(ab)
+    if L < 1e-9 or not len(tang): return False
+    T = np.array(tang); w = T - a; t = w @ ab / L ** 2
+    d = np.abs(ab[0] * w[:, 1] - ab[1] * w[:, 0]) / L
+    on = (t > -0.02) & (t < 1.02) & (d < tol)
+    return on.sum() >= 3 and (t[on].max() - t[on].min()) > 0.8
+
 def explain(model, front_img, top_img, quiet=False):
+    from .core import load_model, tangent_edges
     mv = model_views(model)
-    out = [explain_view(front_img, *mv['F'], 'alçado'), explain_view(top_img, *mv['T'], 'planta')]
+    try:
+        _, m = load_model(model); te = tangent_edges(m)
+        tF = [(x, z) for x, y, z in te]; tT = [(x, y) for x, y, z in te]
+    except Exception:
+        tF = tT = ()
+    out = [explain_view(front_img, *mv['F'], 'alçado', tF), explain_view(top_img, *mv['T'], 'planta', tT)]
     if not quiet:
         for r in out:
             print(f"[{r['view']}] desvio={r['off']}  tinta sem aresta: {len(r['unexplained'])}  aresta com tipo errado: {len(r['wrong'])}")

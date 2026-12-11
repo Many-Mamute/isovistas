@@ -9,14 +9,14 @@ LAB = {'fr': 'frente-direita', 'fl': 'frente-esquerda', 'br': 'trás-direita', '
 def coverage(model, views=('fr', 'fl', 'br', 'bl', 'fr-low', 'fl-low'), step=1.0, tol=0.6):
     """para cada vista: quais amostras das arestas 3D ficam visíveis (comprimento em mm)"""
     from isovista.iso import ISO_DIRS
-    from isovista.geom import hlr, basis, proj
+    from isovista.geom import basis, proj
+    from .core import hlr_sem_tangentes; hlr = hlr_sem_tangentes(model)
     sol = model.solid
     samples, w = [], []
-    for e in sol.edges():
-        L = e.length
-        if L < 1e-6: continue
-        n = max(2, int(L / step))
-        for t in np.linspace(0, 1, n): samples.append(e.position_at(t)); w.append(L / n)
+    from .core import edge_classes
+    for pts in edge_classes(model, step=step)[1]:            # só arestas vivas contam
+        L = sum(np.linalg.norm(np.subtract(b, a)) for a, b in zip(pts, pts[1:]))
+        for p in pts: samples.append(p); w.append(L / len(pts))
     w = np.array(w); out = {}
     for v in views:
         vd, right, upv = basis(ISO_DIRS[v], (0, 0, 1))
@@ -55,10 +55,16 @@ def render(spec_path, prefix, views=None, title='Peça', unit=10.0, quiet=False)
     if views is None:
         views, cov, rest = choose(m)
         if not quiet: print(f"vistas escolhidas: {views}  cobertura por vista: {cov}  arestas por mostrar: {rest:.1%}")
+    import isovista.iso as _iso
+    from .core import hlr_sem_tangentes
+    _orig = _iso.hlr; _iso.hlr = hlr_sem_tangentes(m)      # N11: sem arestas tangentes
     files = []
-    for v in views:
+    try:
+      for v in views:
         iso_drawing(m, f"{prefix}_{v}", view=v, unit=unit, sheet='A4L')
         files.append((v, f"{prefix}_{v}.pdf"))
+    finally:
+        _iso.hlr = _orig
     return files
 
 def pdf(files, out, title):

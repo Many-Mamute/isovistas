@@ -39,3 +39,71 @@ def model_views(spec_or_path, unit=None):
         f = lambda L: [[(p[0] / u, p[1] / u) for p in pl] for pl in L]
         out[k] = (f(v.vis), f(v.hid))
     return out
+
+def tangent_edges(model, ang=2.0, step=0.25):
+    """arestas tangentes (as duas faces vizinhas com a mesma normal): a norma FEUP não as desenha.
+    Devolve amostras 3D em unidades do reticulado."""
+    import numpy as np
+    from build123d import Vector
+    sol = model.solid; u = model.spec.get('u', 10) if isinstance(model.spec, dict) else 10
+    out = []
+    for e in sol.edges():
+        fs = [f for f in sol.faces() if any(e.is_same(x) for x in f.edges())]
+        if len(fs) != 2: continue
+        p = e.position_at(0.5)
+        try:
+            n1 = fs[0].normal_at(p); n2 = fs[1].normal_at(p)
+        except Exception:
+            continue
+        if abs(n1.dot(n2)) > np.cos(np.radians(ang)) and n1.dot(n2) > 0:
+            n = max(2, int(e.length / u / step))
+            out += [tuple(c / u for c in tuple(e.position_at(t))) for t in np.linspace(0, 1, n)]
+    return out
+
+
+def edge_classes(model, ang=2.0, step=0.5):
+    """(tangentes, vivas): amostras 3D em mm, uma lista por aresta."""
+    import numpy as np
+    sol = model.solid; tg, sh = [], []
+    for e in sol.edges():
+        if e.length < 1e-6: continue
+        fs = [f for f in sol.faces() if any(e.is_same(x) for x in f.edges())]
+        pts = [tuple(e.position_at(t)) for t in np.linspace(0, 1, max(2, int(e.length / step)))]
+        smooth = False
+        if len(fs) == 2:
+            p = e.position_at(0.5)
+            try:
+                d = fs[0].normal_at(p).dot(fs[1].normal_at(p)); smooth = d > np.cos(np.radians(ang))
+            except Exception:
+                pass
+        (tg if smooth else sh).append(pts)
+    return tg, sh
+
+
+def hlr_sem_tangentes(model, tol=0.25):
+    """hlr igual ao do isovista, sem as arestas tangentes (norma FEUP)."""
+    import numpy as np
+    from isovista.geom import hlr, basis
+    tg, sh = edge_classes(model)
+    def proj_all(groups, right, up):
+        if not groups: return np.zeros((0, 2))
+        P = np.array([q for g in groups for q in g]); return np.c_[P @ np.array(tuple(right)), P @ np.array(tuple(up))]
+    def f(shape, vd, up):
+        vis, hid = hlr(shape, vd, up)
+        if not tg: return vis, hid
+        _, right, upv = basis(vd, up)
+        T = proj_all(tg, right, upv); S = proj_all(sh, right, upv)
+        def near(pts, R):
+            if not len(R): return np.zeros(len(pts), bool)
+            d = np.sqrt(((pts[:, None, :] - R[None, :, :]) ** 2).sum(-1)).min(1); return d < tol
+        def dense(pl, st=0.5):
+            P = np.array(pl, float); out = [P[0]]
+            for a, b in zip(P, P[1:]):
+                k = max(1, int(np.linalg.norm(b - a) / st)); out += [a + (b - a) * t for t in np.linspace(0, 1, k + 1)[1:]]
+            return np.array(out)
+        def keep(pl):
+            P = dense(pl)
+            if len(P) > 4: P = P[1:-1]                       # pontas tocam sempre arestas vivas
+            return not (near(P, T).all() and not near(P, S).all())
+        return [pl for pl in vis if keep(pl)], [pl for pl in hid if keep(pl)]
+    return f
