@@ -45,16 +45,22 @@ def find(src=None, up=None, lo=None, top=3):
         res.append((round(d, 3), e))
     res.sort()
     from .lines import scan
-    mine = {k: {(s[0], tuple(s[1]), tuple(s[2])) for s in scan(f)[0]} for k, f in (('up', up), ('lo', lo))}
+    def pts(segs):      # comprimento por amostras de 0,25: robusto à fragmentação; eixo e tracejada juntos
+        out = set()
+        for k, a, b in segs:
+            c = 'c' if k == 'cheia' else 'f'; n = max(1, int(round(max(abs(b[0] - a[0]), abs(b[1] - a[1])) / 0.25)))
+            out |= {(c, round(a[0] + (b[0] - a[0]) * i / n, 2), round(a[1] + (b[1] - a[1]) * i / n, 2)) for i in range(n + 1)}
+        return out
+    mine = {k: pts(scan(f)[0]) for k, f in (('up', up), ('lo', lo))}
     out = []
     for d, e in res[:top]:
         tag = 'PROVÁVEL' if d < 0.10 else ('talvez' if d < 0.18 else 'não')
         if tag == 'PROVÁVEL':          # 2.ª verificação, independente do hash: linha a linha
             r = json.load(open(os.path.join(DB, e, 'hash.json'))); diff = 0
             for k in ('up', 'lo'):
-                theirs = {(s[0], tuple(s[1]), tuple(s[2])) for s in r.get('linhas', {}).get(k, [])}
-                if theirs: diff += len(mine[k] ^ theirs)
-            if diff > 4: tag = f'talvez ({diff} linhas diferentes: pode ser uma variante)'
-            else: tag += f' (linhas confirmadas, {diff} diferenças)'
+                theirs = pts(r.get('linhas', {}).get(k, []))
+                if theirs: diff += len(mine[k] ^ theirs) * 0.25
+            if diff > 1.0: tag = f'talvez ({diff:.1f} unidades de linha diferentes: pode ser uma variante)'
+            else: tag += f' (linhas confirmadas, {diff:.1f} unidades diferentes)'
         print(f"{e}: distância {d} ({tag})"); out.append((d, e, tag))
     return out

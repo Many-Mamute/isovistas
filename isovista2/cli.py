@@ -13,7 +13,10 @@ def main(argv=None):
     a = s.add_parser('view', help='página 3D interativa da peça (com histórico)'); a.add_argument('peca'); a.add_argument('-o', '--out', default='peca3d.html')
     a = s.add_parser('solve', help='vistas -> peça 3D pelo solver (com relatório de ambiguidade)'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png'); a.add_argument('--leitura'); a.add_argument('--metodo', default='europeu'); a.add_argument('-o', '--out')
     a = s.add_parser('isoexplain', help='compara modelo com um desenho isométrico: arestas sem tinta, tinta sem aresta'); a.add_argument('peca'); a.add_argument('imagem'); a.add_argument('--vista')
+    a = s.add_parser('leitura', help='foto -> isométricos num só comando (índice, retificação, solver, PDF)'); a.add_argument('foto'); a.add_argument('-o', '--out', default='isometricos.pdf'); a.add_argument('--titulo', default='Peça'); a.add_argument('--metodo', default='europeu'); a.add_argument('--guardar'); a.add_argument('--leitura-py', dest='leitura_py')
     o = p.parse_args(argv)
+    if o.cmd == 'leitura':
+        from .leitura import leitura; leitura(o.foto, o.out, o.titulo, o.metodo, o.guardar, o.leitura_py); return
     if o.cmd == 'isoexplain':
         from .isoindex import isoexplain; isoexplain(o.peca, o.imagem, o.vista); return
     if o.cmd == 'sheet':

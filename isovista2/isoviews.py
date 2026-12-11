@@ -51,7 +51,7 @@ def choose(model, min_gain=0.03, max_views=3):
 
 def render(spec_path, prefix, views=None, title='Peça', unit=10.0, quiet=False):
     from isovista.iso import iso_drawing
-    s, m = load_model(spec_path)
+    s, m = load_model(spec_path) if isinstance(spec_path, str) else (spec_path.spec, spec_path)
     if views is None:
         views, cov, rest = choose(m)
         if not quiet: print(f"vistas escolhidas: {views}  cobertura por vista: {cov}  arestas por mostrar: {rest:.1%}")

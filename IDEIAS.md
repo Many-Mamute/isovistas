@@ -36,7 +36,7 @@ Antes (v1): os passos 2–5 eram feitos pelo modelo, com 10–30 chamadas e dedu
 | N1 | Solver com conflitos mínimos em vez de recozimento simulado | resolve em ~2 s, onde o SA não convergia | feito | FEITO |
 | N2 | Testar também as linhas desenhadas estendidas: onde não há tinta não pode haver aresta | elimina soluções ocas falsas | feito | FEITO |
 | N3 | Várias sementes no solver → relatório de ambiguidade (soluções distintas com 0 discrepâncias) | qualidade ↑↑ | baixo | FAZER |
-| N4 | `leitura foto.jpg`: comando único (procura→sheet→lines→solver→explain→iso→guarda) | −70–85 % tokens | baixo | FAZER |
+| N4 | `leitura foto.jpg`: comando único (procura→sheet→lines→solver→explain→iso→guarda) | −70–85 % tokens | baixo | FEITO (05:55) |
 | N5 | Tolerâncias por fórmula (IT e desvios fundamentais da ISO 286-1), não por tabela no contexto | −2–5 k tokens por pergunta | médio | FAZER se der tempo |
 | N6 | `lines` para o reticulado isométrico (modo B) | −30–50 % no modo B | médio | próxima versão |
 | N7 | Hash do isométrico no índice (modo B) | −95 % nas repetidas | baixo | FAZER com N4 |

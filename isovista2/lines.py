@@ -21,22 +21,35 @@ def _classify(runs, L):
 
 def _snap(v, q=0.25): return round(v / q) * q
 
-def _split(runs, gap, long=0.6):
-    """divide uma reta em troços homogéneos. Traço ≥ long ou traço isolado ≥ 0,3 = cheia;
+def _is_eixo(ch):
+    L_ = [b_ - a_ for a_, b_ in ch]
+    if len(ch) < 4 or max(L_) < 0.3: return False
+    sh = [l <= 0.15 and l < 0.35 * max(L_) for l in L_]
+    alt = sum(x != y for x, y in zip(sh, sh[1:]))           # traço-ponto alterna curto/longo
+    return sum(sh) >= 2 and sum(sh) >= len(ch) // 3 and alt >= 0.6 * (len(ch) - 1)
+
+def _split(runs, gap, long=0.6, cheia=2.0):
+    """divide uma reta em troços homogéneos. Traço > 2 = cheia (corta a cadeia); traço-ponto
+    alternado = eixo (decidido pela cadeia, aceita traços longos); traço ≥ long ou isolado ≥ 0,3 = cheia;
     ≥ 2 traços curtos seguidos (falhas ≤ gap) = tracejada ou eixo"""
     out, i, n = [], 0, len(runs)
     while i < n:
-        s, e = runs[i]
         j = i
         while j + 1 < n and runs[j + 1][0] - runs[j][1] <= gap: j += 1
-        ch = runs[i:j + 1]
-        L_ = [b_ - a_ for a_, b_ in ch]
-        dots = [l for l in L_ if l <= 0.15 and l < 0.35 * max(L_)]
-        if len(ch) >= 4 and len(dots) >= 2 and len(dots) >= len(ch) // 3 and max(L_) >= 0.3:
-            out.append(('eixo', ch[0][0], ch[-1][1]))         # traço-ponto: decide-se pela cadeia toda
-        elif len(ch) == 1:
-            if e - s >= 0.3: out.append(('cheia', s, e))
-        else:
+        chain = runs[i:j + 1]; i = j + 1
+        subs, cur = [], []
+        for r in chain:
+            if r[1] - r[0] > cheia:
+                if cur: subs.append(cur)
+                subs.append([r]); cur = []
+            else: cur.append(r)
+        if cur: subs.append(cur)
+        for ch in subs:
+            s, e = ch[0]
+            if _is_eixo(ch): out.append(('eixo', ch[0][0], ch[-1][1])); continue
+            if len(ch) == 1:
+                if e - s >= 0.3: out.append(('cheia', s, e))
+                continue
             k = 0
             while k < len(ch):
                 if ch[k][1] - ch[k][0] >= long:
@@ -47,7 +60,6 @@ def _split(runs, gap, long=0.6):
                 if len(grp) >= 2: out.append((_classify(grp, grp[-1][1] - grp[0][0]), grp[0][0], grp[-1][1]))
                 elif grp[0][1] - grp[0][0] >= 0.3: out.append(('cheia', grp[0][0], grp[0][1]))
                 k = m + 1
-        i = j + 1
     return out
 
 def _radial_ok(b, H, cx, cy, r, t0, t1, tol=0.03):

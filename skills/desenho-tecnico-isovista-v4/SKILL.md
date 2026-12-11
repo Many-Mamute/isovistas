@@ -20,6 +20,7 @@ Instala o `isovista` (v1) e o `isovista2`, que se usa com `python -m isovista2 <
 4. Edita o JSON por partes; nunca o reescrevas inteiro.
 
 ## Vistas → isométrico (leitura)
+Atalho: `python -m isovista2 leitura foto.jpg -o isometricos.pdf --titulo "..."` faz tudo (índice, retificação, solver, PDF). Se disser PARAR, segue os passos abaixo a partir da linha que ele aponta.
 0. `python -m isovista2 procura foto.jpg`. Se der **PROVÁVEL**, confirma o cabeçalho e entrega o PDF que está em `isovista2/exercicios/<id>/`. Acaba aqui. Se não der, procura também nas conversas anteriores (`conversation_search` com a prova, a data e o número da peça do cabeçalho); se encontrares a peça resolvida, confirma-a com `explain` antes de a usar.
 1. `python -m isovista2 sheet foto.jpg`: deteta os tiques sozinho e grava `up.png` (alçado) e `lo.png` (planta) a 120 px/unidade.
 2. `python -m isovista2 lines up.png lo.png`: inventário de todas as retas e arcos com o tipo (cheia, tracejada ou eixo) e coordenadas em unidades. Lê este texto em vez de recortes de imagem. Depois escreve cedo um `peca.json` grosseiro (`isovista dsl` mostra a linguagem). Não tentes acertar de cabeça.

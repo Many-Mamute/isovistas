@@ -78,5 +78,7 @@ print(f"isoexplain (entalhe em falta): {nm} arestas sem tinta {'OK' if ok6 else 
 from isovista2.lines import scan as _sc
 kinds = {(k, a[1]) for k, a, b in _sc(os.path.join(D, 'sint', 'tracos.png'))[0] if a[1] == b[1] and a[1] in (1.0, 2.0)}
 ok7 = kinds == {('tracejada', 1.0), ('eixo', 2.0)}
+k2 = sorted(k for k, a, b in _sc(os.path.join(D, 'sint', 'eixo_cheia.png'))[0] if a[1] == b[1] == 1.5)
+ok7 &= k2 == ['cheia', 'eixo']; print(f"lines eixo colinear com cheia: {k2}")
 print(f"lines traços longos/eixo: {sorted(kinds)} {'OK' if ok7 else 'FALHA'}")
 sys.exit(0 if (ok and ok2 and ok3 and ok4 and ok5 and ok6 and ok7) else 1)
