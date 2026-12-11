@@ -23,7 +23,9 @@ def add(eid, up, lo, peca=None, pdf=None, src=None, meta=None):
         im = cv2.imread(src); s = 900 / max(im.shape[:2])
         cv2.imwrite(os.path.join(dst, 'enunciado.jpg'), cv2.resize(im, None, fx=s, fy=s), [cv2.IMWRITE_JPEG_QUALITY, 70])
     fu, su = fingerprint(up); fl, sl = fingerprint(lo)
-    json.dump({'id': eid, 'meta': meta or {}, 'up': fu, 'lo': fl, 'shape_up': su, 'shape_lo': sl},
+    from .lines import scan
+    inv = {k: sorted([s[0], list(s[1]), list(s[2])] for s in scan(f)[0]) for k, f in (('up', up), ('lo', lo))}
+    json.dump({'id': eid, 'meta': meta or {}, 'up': fu, 'lo': fl, 'shape_up': su, 'shape_lo': sl, 'linhas': inv},
               open(os.path.join(dst, 'hash.json'), 'w'))
     print(f"guardado: {dst}")
 
@@ -42,7 +44,17 @@ def find(src=None, up=None, lo=None, top=3):
         d = (_dist(fu, r['up']) + _dist(fl, r['lo'])) / 2 + (0 if same else 0.5)
         res.append((round(d, 3), e))
     res.sort()
+    from .lines import scan
+    mine = {k: {(s[0], tuple(s[1]), tuple(s[2])) for s in scan(f)[0]} for k, f in (('up', up), ('lo', lo))}
+    out = []
     for d, e in res[:top]:
         tag = 'PROVÁVEL' if d < 0.10 else ('talvez' if d < 0.18 else 'não')
-        print(f"{e}: distância {d} ({tag})")
-    return res[:top]
+        if tag == 'PROVÁVEL':          # 2.ª verificação, independente do hash: linha a linha
+            r = json.load(open(os.path.join(DB, e, 'hash.json'))); diff = 0
+            for k in ('up', 'lo'):
+                theirs = {(s[0], tuple(s[1]), tuple(s[2])) for s in r.get('linhas', {}).get(k, [])}
+                if theirs: diff += len(mine[k] ^ theirs)
+            if diff > 4: tag = f'talvez ({diff} linhas diferentes: pode ser uma variante)'
+            else: tag += f' (linhas confirmadas, {diff} diferenças)'
+        print(f"{e}: distância {d} ({tag})"); out.append((d, e, tag))
+    return out

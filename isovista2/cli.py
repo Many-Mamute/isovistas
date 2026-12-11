@@ -11,6 +11,7 @@ def main(argv=None):
     a = s.add_parser('lines', help='inventário automático das linhas de uma vista retificada'); a.add_argument('imagem', nargs='+')
     a = s.add_parser('set', help='muda parâmetros: set peca.json id.chave=valor ...'); a.add_argument('peca'); a.add_argument('atrib', nargs='+')
     a = s.add_parser('view', help='página 3D interativa da peça (com histórico)'); a.add_argument('peca'); a.add_argument('-o', '--out', default='peca3d.html')
+    a = s.add_parser('solve', help='vistas -> peça 3D pelo solver (com relatório de ambiguidade)'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png'); a.add_argument('--leitura'); a.add_argument('--metodo', default='europeu'); a.add_argument('-o', '--out')
     o = p.parse_args(argv)
     if o.cmd == 'sheet':
         from .sheet import sheet; sheet(o.foto, o.up, o.lo)
@@ -28,6 +29,8 @@ def main(argv=None):
         from .edit import set_param; set_param(o.peca, *o.atrib)
     elif o.cmd == 'view':
         from .viewer import view; view(o.peca, o.out)
+    elif o.cmd == 'solve':
+        from .solve_cli import solve; solve(o.up, o.lo, leitura=o.leitura, out=o.out, metodo=o.metodo)
     elif o.cmd == 'procura':
         from .index import find; find(src=o.foto)
     elif o.cmd == 'guarda':

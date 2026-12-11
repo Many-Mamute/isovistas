@@ -1,15 +1,15 @@
 ---
-name: desenho-tecnico-isovista-v3
-description: Versão 3 do isovistas (leitura automática de linhas, edição por parâmetro, 3D interativo). Vistas FEUP → isométrico (leitura) e isométrico → vistas cotadas, com verificação automática linha a linha. Usar para leituras, vistas, cortes, cotagem ou isométricos.
+name: desenho-tecnico-isovista-v4
+description: Versão 4 do isovistas (solver de duas vistas, verificação dupla independente, leitura automática). Vistas FEUP → isométrico (leitura) e isométrico → vistas cotadas, com verificação automática linha a linha. Usar para leituras, vistas, cortes, cotagem ou isométricos.
 ---
 
-# isovistas v3
+# isovistas v4
 
 Faz o mesmo que a v1, gastando menos tokens. O código faz a medição e a verificação; o modelo só escreve e corrige o `peca.json`.
 
 ## Instalação (uma vez por sessão, ~1–2 min)
 ```bash
-pip install -q "git+https://github.com/Many-Mamute/isovistas@v3"
+pip install -q "git+https://github.com/Many-Mamute/isovistas@v4"
 ```
 Instala o `isovista` (v1) e o `isovista2`, que se usa com `python -m isovista2 <comando>`.
 
@@ -23,6 +23,7 @@ Instala o `isovista` (v1) e o `isovista2`, que se usa com `python -m isovista2 <
 0. `python -m isovista2 procura foto.jpg`. Se der **PROVÁVEL**, confirma o cabeçalho e entrega o PDF que está em `isovista2/exercicios/<id>/`. Acaba aqui.
 1. `python -m isovista2 sheet foto.jpg`: deteta os tiques sozinho e grava `up.png` (alçado) e `lo.png` (planta) a 120 px/unidade.
 2. `python -m isovista2 lines up.png lo.png`: inventário de todas as retas e arcos com o tipo (cheia, tracejada ou eixo) e coordenadas em unidades. Lê este texto em vez de recortes de imagem. Depois escreve cedo um `peca.json` grosseiro (`isovista dsl` mostra a linguagem). Não tentes acertar de cabeça.
+2b. `python -m isovista2 solve`: o solver tenta reconstruir a peça sozinho a partir das linhas. Se der **0 discrepâncias e solução única**, esse é o sólido; segue para o 4. Se der várias peças, relata a ambiguidade. Se sobrarem discrepâncias, o relatório diz em que linhas: ou a leitura tem um erro (corrige-a num ficheiro de leitura e corre `solve --leitura leitura.py`), ou a peça tem faces oblíquas às duas vistas e é preciso modelá-la à mão.
 3. `python -m isovista2 explain peca.json`: lista a tinta do enunciado sem aresta no modelo e as arestas do modelo com o tipo errado (cheia ou tracejada). Corrige com `python -m isovista2 set peca.json <id>.<chave>=<valor>` (sem reescrever o ficheiro) e repete até sobrarem só eixos e marcas de centro.
    - Para uma linha difícil, prova primeiro que existe uma aresta 3D possível: a linha da vista A só pode vir de uma aresta cuja projeção na vista B seja um ponto ou uma linha desenhada nessa vista. Se não existir nenhuma, é a leitura que está errada, não a peça.
 4. `python -m isovista2 iso peca.json -o isometricos.pdf --titulo "Peça …"`: escolhe sozinho as vistas que mostram mais arestas (uma global de frente, mais as parciais que acrescentem ≥ 3 %) e monta o PDF.
@@ -31,6 +32,13 @@ Instala o `isovista` (v1) e o `isovista2`, que se usa com `python -m isovista2 <
 
 ## Isométrico → vistas cotadas
 Igual à v1: `isovista rectify`/`grid` → `peca.json` → `isovista fit` (≥ 0,95) → `isovista draw` (lint vazio). A ida-e-volta às cegas (subagente + `isovista compare`) só corre se o `fit` ou o lint mostrarem dúvida, e num modelo mais pequeno.
+
+## Verificação dupla (obrigatória)
+Cada passo tem uma segunda verificação independente da primeira:
+- **sheet:** os tiques ímpares têm de ser previstos pelos pares (≤ 6 px), e as linhas do desenho têm de cair na grelha. Se der "DUVIDOSO", não continues: o papel curvo é corrigido automaticamente com um mapeamento cúbico.
+- **procura:** o hash só sugere; um "PROVÁVEL" é confirmado linha a linha, e as variantes aparecem como "talvez".
+- **lines → solve:** a solução é aceite só com 0 discrepâncias em todas as linhas, incluindo as linhas estendidas onde nada está desenhado.
+- **solve → explain:** o sólido final é comparado com a fotografia pelo CAD exato, com um método diferente do solver.
 
 ## Saídas
 Todos os comandos devolvem poucas linhas de texto. Só se olha para uma imagem quando um número falha.

@@ -6,7 +6,7 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - Isométricos: escolher por peça as vistas que mostram mais (normalmente 1 frente + 1 trás; só 1 se a de trás nada acrescentar).
 - Todos os desenhos FEUP: método europeu (planta por baixo do alçado, frente da peça em baixo na planta).
 - Peça 6 (p6, 2025-01-24 S) por resolver; só entregar com todas as linhas explicadas.
-- Retoma agendada 2026-12-11 04:10 Lisboa (id trig_01NFHWdrXyYZsbVJ6EWaCJ5g; substituir no fim de cada fase).
+- Retoma agendada 2026-12-11 04:10 Lisboa (id trig_014a2GQTw867LRU9jSXG49WW; substituir no fim de cada fase).
 
 ## Progresso
 ## FASE 1 — FEITA (v2)
@@ -17,6 +17,21 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - ACHADO: explain aponta na peça 3 (teste_A) planta x=5 y1..2 e x=7 y0..1 tracejadas no enunciado mas visíveis no modelo → possível erro na peça 3 entregue; rever com o solver.
 - skill past-the-limit proposta ao Campante (cartão).
 
-## FASE 2 — em curso (v3): leitor de linhas (lines), set, macros FEUP, estado, visualizador 3D
-## FASE 3 — (v4): solver de duas vistas (wireframe Wesley–Markowsky + seleção de células), relatório de ambiguidade, pipeline leitura; resolver peça 6 e rever peça 3
+## FASE 2 — FEITA (v3), branch v3 publicado, skill v3 entregue
+- lines (retas por famílias de nós de 0,5 + arcos com verificação de curvatura), set, view (HTML three.js via CDN; testado com cópia local)
+- testes: python3 tests/run.py (fase 1 + fase 2 OK)
+- macros FEUP adiadas (baixo ganho face ao solver)
+## FASE 3 — EM CURSO (v4):
+- PROVA RIGOROSA (verificação de arestas): com método europeu, as tracejadas do alçado x=5 (z 6..7), x=5,5 (z 5..7) e x=7 (z 6..7) só podem vir de arestas verticais em pontos da planta com x=5/5,5/7; todos esses pontos ficam à frente do bloco de cima (y≤5) ou no seu topo/contorno → seriam visíveis, não tracejadas, ou exigem vértice no interior da face de topo. Ver se a leitura do topo (bloco x 6..8 a y 5..6?) pode mudar; senão, a folha só é coerente lida com a planta por cima (método americano).
+- solver de duas vistas (wireframe Wesley–Markowsky + seleção de células), relatório de ambiguidade, pipeline leitura; resolver peça 6 e rever peça 3
 - ideia do Campante: arestas 3D = pares de arestas 2D que coincidem nas duas vistas (wireframe) → base do solver.
+
+## Pedidos novos (23:44)
+- Depois da fase 3: fazer para mim próprio um mapa de todo o processo, passo a passo; gerar mais ideias de otimização e implementar as que compensarem.
+- As otimizações aplicam-se a TODOS os módulos do isovistas (isométrico → vistas, tubagens, tolerâncias), não só a vistas → isométrico.
+- Skill divide-and-conquer: proposta ao Campante (cartão). Skill past-the-limit: proposta.
+- (23:45) Testar as skills noutros casos: procurar ficheiros partilhados com soluções (outras conversas/projetos: conversation_search, projetos "Studying for exams", "MSFEUP"…), resolver às cegas sem ver a solução, comparar depois.
+- (23:48) No fim de tudo: relatório curto por EMAIL (Gmail) sobre tokens/poupança, qualidade e velocidade de cada módulo em cada versão (v1→v2→v3→v4), com o que mudou. Cronometrar os testes. Os testes finais de comparação podem ficar para depois do reset dos limites.
+- Skills past-the-limit, divide-and-conquer, v2 e v3 já foram guardadas pelo Campante.
+- (23:53) No fim: reler a conversa toda para confirmar que nenhuma ideia ficou por implementar.
+- (00:13–00:14) Para CADA ideia (incluindo as já implementadas): pensar num caso extremo onde falharia, testá-lo e corrigir. Pode haver mais de 10 ideias.

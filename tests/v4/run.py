@@ -30,4 +30,22 @@ for im, exp in EXP.items():
     segs, A, _ = scan(os.path.join(t, im)); S = {(k, tuple(sorted([a, b]))) for k, a, b in segs}
     miss = [e for e in exp if (e[0], tuple(sorted([e[1], e[2]]))) not in S]
     ok2 &= not miss; print(f"lines p6 {im}: {'OK' if not miss else 'FALTA ' + str(miss)}")
-print('FASE 2 OK' if ok2 else 'FASE 2 COM FALHAS'); sys.exit(0 if (ok and ok2) else 1)
+print('FASE 2 OK' if ok2 else 'FASE 2 COM FALHAS')
+# fase 3: solver a partir das vistas exatas de peças sintéticas (sólido reconstruído = original)
+from isovista2.core import model_views, load_model
+from isovista2.solver import View, Solver, solve_mc, build_solid, from_polylines
+ok3 = True
+for nm, (W, HF, HT) in {'box.json': (4, 4, 3), 't2.json': (6, 4, 4)}.items():
+    t0 = time.time(); spec = os.path.join(D, 'sint', nm); mv = model_views(spec)
+    S = Solver(View(*from_polylines(*mv['F']), W, HF), View(*from_polylines(*mv['T']), W, HT))
+    b, o = solve_mc(S, iters=4000, seed=1); m = load_model(spec)[1]
+    sol = build_solid(S, o); dv = (sol - m.solid).volume + (m.solid - sol).volume
+    good = b == 0 and dv < 1.0; ok3 &= good
+    print(f"solver {nm}: {'OK' if good else 'FALHA'} discrepâncias={b} diferença de volume={dv:.2f} mm³ ({time.time()-t0:.1f}s)")
+# verificação independente da retificação (tiques ímpares + linhas na grelha)
+from isovista2.sheet import find_ticks, crossval, grid_offset
+import cv2
+im = cv2.imread(os.path.join(D, 'p6', 'src.jpg')); tk = find_ticks(im)
+cv = crossval(im, tk['T'], tk['M'], tk['L1'], tk['R1']); ok3 &= cv < 6
+print(f"verificação independente p6: tiques ímpares a {cv:.1f} px {'OK' if cv < 6 else 'FALHA'}")
+print('FASE 3 OK' if ok3 else 'FASE 3 COM FALHAS'); sys.exit(0 if (ok and ok2 and ok3) else 1)
