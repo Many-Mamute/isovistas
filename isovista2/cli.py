@@ -6,13 +6,16 @@ def main(argv=None):
     a = s.add_parser('sheet', help='deteta tiques e retifica alçado e planta'); a.add_argument('foto'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png')
     a = s.add_parser('explain', help='compara modelo com as vistas, linha a linha'); a.add_argument('peca'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png')
     a = s.add_parser('iso', help='escolhe vistas isométricas pela cobertura e faz o PDF'); a.add_argument('peca'); a.add_argument('-o', '--out', default='isometricos.pdf'); a.add_argument('--titulo', default='Peça'); a.add_argument('--vistas', default=None, help='ex.: fr,bl (por omissão: automático)')
-    a = s.add_parser('procura', help='procura no índice de exercícios resolvidos'); a.add_argument('foto')
+    a = s.add_parser('procura', help='procura no índice de exercícios resolvidos'); a.add_argument('foto'); a.add_argument('--iso', action='store_true', help='a foto é um isométrico (modo B)')
     a = s.add_parser('guarda', help='guarda exercício resolvido no índice'); a.add_argument('id'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png'); a.add_argument('--peca'); a.add_argument('--pdf'); a.add_argument('--foto')
     a = s.add_parser('lines', help='inventário automático das linhas de uma vista retificada'); a.add_argument('imagem', nargs='+')
     a = s.add_parser('set', help='muda parâmetros: set peca.json id.chave=valor ...'); a.add_argument('peca'); a.add_argument('atrib', nargs='+')
     a = s.add_parser('view', help='página 3D interativa da peça (com histórico)'); a.add_argument('peca'); a.add_argument('-o', '--out', default='peca3d.html')
     a = s.add_parser('solve', help='vistas -> peça 3D pelo solver (com relatório de ambiguidade)'); a.add_argument('--up', default='up.png'); a.add_argument('--lo', default='lo.png'); a.add_argument('--leitura'); a.add_argument('--metodo', default='europeu'); a.add_argument('-o', '--out')
+    a = s.add_parser('isoexplain', help='compara modelo com um desenho isométrico: arestas sem tinta, tinta sem aresta'); a.add_argument('peca'); a.add_argument('imagem'); a.add_argument('--vista')
     o = p.parse_args(argv)
+    if o.cmd == 'isoexplain':
+        from .isoindex import isoexplain; isoexplain(o.peca, o.imagem, o.vista); return
     if o.cmd == 'sheet':
         from .sheet import sheet; sheet(o.foto, o.up, o.lo)
     elif o.cmd == 'explain':
@@ -32,9 +35,14 @@ def main(argv=None):
     elif o.cmd == 'solve':
         from .solve_cli import solve; solve(o.up, o.lo, leitura=o.leitura, out=o.out, metodo=o.metodo)
     elif o.cmd == 'procura':
-        from .index import find; find(src=o.foto)
+        if o.iso:
+            from .isoindex import find_iso; find_iso(o.foto)
+        else:
+            from .index import find; find(src=o.foto)
     elif o.cmd == 'guarda':
-        from .index import add; add(o.id, o.up, o.lo, o.peca, o.pdf, o.foto)
+        from .index import add, DB; add(o.id, o.up, o.lo, o.peca, o.pdf, o.foto)
+        if o.peca:
+            from .isoindex import add_iso; add_iso(os.path.join(DB, o.id))
 
 if __name__ == '__main__':
     main()

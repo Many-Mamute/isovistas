@@ -31,12 +31,16 @@ Instala o `isovista` (v1) e o `isovista2`, que se usa com `python -m isovista2 <
 6. `python -m isovista2 guarda <data_tipo_letra> --peca peca.json --pdf isometricos.pdf --foto foto.jpg`: guarda o exercício no índice.
 
 ## Isométrico → vistas cotadas
-Igual à v1: `isovista rectify`/`grid` → `peca.json` → `isovista fit` (≥ 0,95) → `isovista draw` (lint vazio). A ida-e-volta às cegas (subagente + `isovista compare`) só corre se o `fit` ou o lint mostrarem dúvida, e num modelo mais pequeno.
+0. `python -m isovista2 procura foto.png --iso`. Se der **PROVÁVEL (confirmado)**, usa o `peca.json` de `isovista2/exercicios/<id>/` e passa ao desenho.
+1. Escreve `peca.json` a partir do isométrico (como na v1).
+2. `python -m isovista2 isoexplain peca.json foto.png`: tem de dar 0 arestas sem tinta e nenhuma zona de tinta sem aresta (cotas e texto à parte). Corrige o JSON pelo que a lista apontar. Substitui o `isovista fit` com pontos à mão.
+3. `isovista draw peca.json -o desenho` (lint vazio). A ida-e-volta às cegas (subagente + `isovista compare`) só corre se o passo 2 ou o lint mostrarem dúvida, e num modelo mais pequeno.
 
 ## Verificação dupla (obrigatória)
 Cada passo tem uma segunda verificação independente da primeira:
 - **sheet:** os tiques ímpares têm de ser previstos pelos pares (≤ 6 px), e as linhas do desenho têm de cair na grelha. Se der "DUVIDOSO", não continues: o papel curvo é corrigido automaticamente com um mapeamento cúbico.
-- **procura:** o hash só sugere; um "PROVÁVEL" é confirmado linha a linha, e as variantes aparecem como "talvez".
+- **procura:** o hash só sugere; um "PROVÁVEL" é confirmado linha a linha, e as variantes aparecem como "talvez". No isométrico (`--iso`) a confirmação só vale para o que essa vista mostra.
+- **isométricos:** as arestas tangentes não são desenhadas (norma FEUP).
 - **lines → solve:** a solução é aceite só com 0 discrepâncias em todas as linhas, incluindo as linhas estendidas onde nada está desenhado.
 - **solve → explain:** o sólido final é comparado com a fotografia pelo CAD exato, com um método diferente do solver.
 

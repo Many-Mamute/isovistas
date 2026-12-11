@@ -56,4 +56,23 @@ from isovista.iso import ISO_DIRS
 _s, _m = _lm(os.path.join(D, 'sint', 'tangente.json')); _vd, _r, _u = _b(ISO_DIRS['fr'], (0, 0, 1))
 n0, n1 = len(_h(_m.solid, _vd, _u)[0]), len(hlr_sem_tangentes(_m)(_m.solid, _vd, _u)[0]); ok4 = (n0, n1) == (14, 13)
 print(f"N11 tangentes: {n0}->{n1} linhas {'OK' if ok4 else 'FALHA'}")
-sys.exit(0 if (ok and ok2 and ok3 and ok4) else 1)
+# N7: isométrico -> peça do índice (rodado 8°; variante só se vê na vista onde aparece)
+from isovista2.isoindex import find_iso
+from isovista2.isoviews import render as _rd
+import tempfile, json as _js; T = tempfile.mkdtemp()
+_rd(os.path.join(D, 'p5', 'peca5.json'), T + '/a', views=['fl'], quiet=True)
+im = cv2.imread(T + '/a_fl.png', 0); M = cv2.getRotationMatrix2D((im.shape[1] / 2, im.shape[0] / 2), 8, 1)
+cv2.imwrite(T + '/r.png', cv2.warpAffine(im, M, im.shape[::-1], borderValue=255))
+r1 = find_iso(T + '/r.png', top=1)[0]
+_s5 = _js.load(open(os.path.join(D, 'p5', 'peca5.json'))); _s5['f'] = [f for f in _s5['f'] if f['id'] != 'entalhe_veio']
+_js.dump(_s5, open(T + '/v.json', 'w')); _rd(T + '/v.json', T + '/v', views=['fr'], quiet=True)
+r2 = find_iso(T + '/v_fr.png', top=1)[0]
+ok5 = r1[1].startswith('recurso_2026') and r1[3].startswith('PROVÁVEL') and r2[3].startswith('talvez')
+print(f"N7 isométricos: {'OK' if ok5 else 'FALHA'}")
+import io, contextlib
+from isovista2.isoindex import isoexplain
+b = io.StringIO()
+with contextlib.redirect_stdout(b): isoexplain(os.path.join(D, 'p5', 'peca5.json'), T + '/v_fr.png', 'fr')
+nm = b.getvalue().count('sem tinta'); ok6 = nm >= 3
+print(f"isoexplain (entalhe em falta): {nm} arestas sem tinta {'OK' if ok6 else 'FALHA'}")
+sys.exit(0 if (ok and ok2 and ok3 and ok4 and ok5 and ok6) else 1)

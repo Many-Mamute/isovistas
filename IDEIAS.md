@@ -43,3 +43,8 @@ Antes (v1): os passos 2–5 eram feitos pelo modelo, com 10–30 chamadas e dedu
 | N8 | O solver gera diretamente o `peca.json` por células (prisma xz ∩ prisma xy), sem reescrita pelo modelo | −tokens de JSON | feito (build_solid) | usar no iso via sólido |
 | N9 | Retomas agendadas com ESTADO.md (past-the-limit) | conversas longas mais baratas | feito | FEITO |
 | N10 | Saídas com limite de linhas em todos os comandos | −5–15 % | baixo | já em quase todos |
+
+## Feito na retoma (04:10–)
+- N11 FEITO: isométricos sem arestas tangentes (core.hlr_sem_tangentes). Caso extremo: aresta viva colinear com tangente mantém-se.
+- N7 FEITO: isoindex.find_iso (`isovista2 procura foto --iso`): chanfro + rotação ±10° + afim (ICP). Casos extremos: rodado 8°, perspetiva, ruído -> PROVÁVEL; variante -> 'talvez (variante?)' quando a diferença é visível nessa vista (se não é visível, nenhum método a vê: aviso "só o que esta vista mostra").
+- N6 FEITO de outra forma: isoexplain (`isovista2 isoexplain peca.json iso.png`) substitui o fit de pontos manuais: lista arestas 3D sem tinta e zonas de tinta sem aresta. Não precisa do reticulado.

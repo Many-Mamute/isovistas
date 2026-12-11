@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "isovista"
-version = "0.4.1"
+version = "0.4.2"
 description = "Desenho técnico: isométrico <-> vistas ortográficas cotadas (ISO 128/129/5456/5457/7200), com verificação de ida-e-volta"
 readme = "README.md"
 requires-python = ">=3.10"

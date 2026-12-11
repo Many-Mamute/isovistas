@@ -62,3 +62,4 @@ Instruções do Campante (2026-12-10 23:21–23:28):
 - Preferência nova guardada: resumos de conversas/projetos incluem ideias não acabadas com contexto. Skill clean-sweep: proposta atualização para varrer outras conversas e projetos.
 - 04:10 retoma começou; agente cego da peça 6 (abdb2f220ac140ec5) parou por limite às ~00:50 -> retomar com SendMessage.
 - 04:30 N11 FEITO: isoviews omite arestas tangentes (core.edge_classes + hlr_sem_tangentes, amostragem densa; caso extremo: aresta viva colinear com tangente mantém-se; teste tangente.json 14->13). EncodeRegularity do OCC NÃO resolve (p5 fica igual).
+- 05:00 N7 e N6 (isoexplain) FEITOS e testados (run.py tem N11, N7, isoexplain).
